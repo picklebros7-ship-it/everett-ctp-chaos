@@ -1,0 +1,119 @@
+import turtle
+import math
+import random
+
+# Screen
+screen = turtle.Screen()
+screen.title("Catapult Chaos")
+screen.bgcolor("skyblue")
+screen.setup(width=800, height=600)
+screen.tracer(0)
+
+# Ground
+ground = turtle.Turtle()
+ground.hideturtle()
+ground.penup()
+ground.goto(-400, -200)
+ground.color("green")
+ground.begin_fill()
+for _ in range(2):
+    ground.forward(800)
+    ground.right(90)
+    ground.forward(200)
+    ground.right(90)
+ground.end_fill()
+
+# Catapult
+catapult = turtle.Turtle()
+catapult.shape("square")
+catapult.color("brown")
+catapult.shapesize(stretch_wid=1, stretch_len=2)
+catapult.penup()
+catapult.goto(-300, -170)
+
+# Power
+power = 15
+
+# Projectile
+rock = turtle.Turtle()
+rock.shape("circle")
+rock.color("gray")
+rock.penup()
+rock.hideturtle()
+
+# Target
+target = turtle.Turtle()
+target.shape("square")
+target.color("red")
+target.penup()
+target.goto(random.randint(100, 350), -170)
+
+# Text
+hud = turtle.Turtle()
+hud.hideturtle()
+hud.penup()
+hud.goto(-380, 250)
+
+def update_hud():
+    hud.clear()
+    hud.write(f"Power: {power}", font=("Arial", 16, "bold"))
+
+update_hud()
+
+# Controls
+def move_left():
+    x = catapult.xcor() - 20
+    if x > -380:
+        catapult.setx(x)
+
+def move_right():
+    x = catapult.xcor() + 20
+    if x < 0:
+        catapult.setx(x)
+
+def power_up():
+    global power
+    if power < 30:
+        power += 1
+        update_hud()
+
+def power_down():
+    global power
+    if power > 5:
+        power -= 1
+        update_hud()
+
+def fire():
+    rock.goto(catapult.xcor(), catapult.ycor() + 20)
+    rock.showturtle()
+
+    angle = 45
+    velocity = power
+    vx = velocity * math.cos(math.radians(angle))
+    vy = velocity * math.sin(math.radians(angle))
+    gravity = 1
+
+    while rock.ycor() > -200:
+        rock.setx(rock.xcor() + vx)
+        rock.sety(rock.ycor() + vy)
+        vy -= gravity
+        screen.update()
+
+        if rock.distance(target) < 25:
+            target.goto(random.randint(100, 350), -170)
+            rock.hideturtle()
+            return
+
+    rock.hideturtle()
+
+# Key bindings
+screen.listen()
+screen.onkey(move_left, "Left")
+screen.onkey(move_right, "Right")
+screen.onkey(power_up, "Up")
+screen.onkey(power_down, "Down")
+screen.onkey(fire, "space")
+
+# Main loop
+while True:
+    screen.update()
